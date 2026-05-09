@@ -1,0 +1,207 @@
+[
+  {
+    "result": "华月纹章",
+    "ingredients": [
+      "五芒星",
+      "王冠"
+    ],
+    "raw_combo": "五芒星王冠",
+    "unlock": "进化五芒星",
+    "description": "抹除ˣ1个敌人。月升。"
+  },
+  {
+    "result": "血笞",
+    "ingredients": [
+      "神鞭",
+      {
+        "any_of": [
+          "空虚之心",
+          "永恒之心"
+        ],
+        "label": "空虚之心/永恒之心"
+      }
+    ],
+    "raw_combo": "神鞭空虚之心/永恒之心",
+    "unlock": "进化神鞭",
+    "description": "40点伤害（作用于多个敌人）。暴击时：治疗2。"
+  },
+  {
+    "result": "神授魔杖",
+    "ingredients": [
+      "强能魔杖",
+      {
+        "any_of": [
+          "空白之书",
+          "轻薄之书",
+          "厚重之书",
+          "古老之书"
+        ],
+        "label": "空白之书/轻薄之书/厚重之书/古老之书"
+      }
+    ],
+    "raw_combo": "强能魔杖空白之书/轻薄之书/厚重之书/古老之书",
+    "unlock": "进化强能魔杖",
+    "description": "160点伤害。优先攻击者。"
+  },
+  {
+    "result": "渎神祷书",
+    "ingredients": [
+      "国王圣经",
+      "咒缚盒"
+    ],
+    "raw_combo": "国王圣经咒缚盒",
+    "unlock": "进化国王圣经",
+    "description": "120点伤害，有一定几率击退。"
+  },
+  {
+    "result": "瓦尔基里喷枪",
+    "ingredients": [
+      "暗影螺钉",
+      "翅膀"
+    ],
+    "raw_combo": "暗影螺钉翅膀",
+    "unlock": "进化暗影螺钉",
+    "description": "25点伤害（作用于前排敌人）。瓦尔基里怒火。"
+  },
+  {
+    "result": "饕恶魔眼",
+    "ingredients": [
+      "彪悍猫",
+      "石面具"
+    ],
+    "raw_combo": "彪悍猫石面具",
+    "unlock": "进化彪悍猫",
+    "description": "100点伤害。可将敌人转化为金币。"
+  },
+  {
+    "result": "死亡旋风",
+    "ingredients": [
+      "斧头",
+      {
+        "any_of": [
+          "蜡烛",
+          "双烛",
+          "烛台"
+        ],
+        "label": "蜡烛/双烛/烛台"
+      }
+    ],
+    "raw_combo": "斧头蜡烛/双烛/烛台",
+    "unlock": "进化斧头",
+    "description": "160点伤害（作用于前排敌人）。暴击。"
+  },
+  {
+    "result": "天堂之剑",
+    "ingredients": [
+      "十字飞镖",
+      "四叶草"
+    ],
+    "raw_combo": "十字飞镖四叶草",
+    "unlock": "进化十字飞镖",
+    "description": "100点伤害。暴击。"
+  },
+  {
+    "result": "地狱火",
+    "ingredients": [
+      "火焰魔杖",
+      {
+        "any_of": [
+          "菠菜",
+          "老菠菜茎"
+        ],
+        "label": "菠菜/老菠菜茎"
+      }
+    ],
+    "raw_combo": "火焰魔杖菠菜/老菠菜茎",
+    "unlock": "进化火焰魔杖",
+    "description": "225点伤害，有一定几率击退。"
+  },
+  {
+    "result": "爆裂",
+    "ingredients": [
+      "痕印石",
+      {
+        "any_of": [
+          "防御",
+          "黄金防御",
+          "彩虹防御"
+        ],
+        "label": "防御/黄金防御/彩虹防御"
+      }
+    ],
+    "raw_combo": "痕印石防御/黄金防御/彩虹防御",
+    "unlock": "进化痕印石",
+    "description": "15点伤害。弹跳并爆炸。"
+  },
+  {
+    "result": "噬魂纹章",
+    "ingredients": [
+      "大蒜",
+      "愈伤番茄"
+    ],
+    "raw_combo": "大蒜愈伤番茄/愈伤番柿",
+    "unlock": "进化大蒜",
+    "description": "20点伤害（作用于前排敌人）。治疗2。缴械ˣ。"
+  },
+  {
+    "result": "千刃",
+    "ingredients": [
+      "飞刀",
+      "护腕"
+    ],
+    "raw_combo": "飞刀护腕",
+    "unlock": "进化飞刀",
+    "description": "200点伤害。暴击。"
+  },
+  {
+    "result": "圣徒精华",
+    "ingredients": [
+      "圣徒水",
+      "念力法球"
+    ],
+    "raw_combo": "圣徒水念力法球",
+    "unlock": "进化圣徒水",
+    "description": "150点伤害。在每回合后灼烧敌人。"
+  },
+  {
+    "result": "菲拉吉",
+    "ingredients": [
+      "图菲罗街市",
+      "麻雀小八",
+      "提拉吉苏"
+    ],
+    "raw_combo": "图菲罗街市麻雀小八提拉吉苏",
+    "unlock": "组合麻雀小八和图菲罗街市",
+    "description": "350点伤害。"
+  },
+  {
+    "result": "雷环",
+    "ingredients": [
+      "闪电戒指",
+      "双鸾宝镯"
+    ],
+    "raw_combo": "闪电戒指双鸾宝镯",
+    "unlock": "进化闪电戒指",
+    "description": "150点伤害。在回合结束时再次攻击。"
+  },
+  {
+    "result": "黑乐谱",
+    "ingredients": [
+      "魔力歌谣",
+      "疯狂骷髅"
+    ],
+    "raw_combo": "魔力歌谣疯狂骷髅",
+    "unlock": "进化魔力歌谣",
+    "description": "79点伤害（作用于多个敌人）。原始法力ˣ。"
+  },
+  {
+    "result": "摧锋",
+    "ingredients": [
+      "白鸽",
+      "黑翼"
+    ],
+    "raw_combo": "白鸽黑翼",
+    "unlock": "组合白鸽和黑翼",
+    "description": "500点伤害，有一定几率击退。大鸟。"
+  }
+]

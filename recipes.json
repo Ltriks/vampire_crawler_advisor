@@ -1,0 +1,146 @@
+{
+  "aliases": {
+    "国王圣经": ["圣经", "王者圣经", "King Bible", "king bible"],
+    "咒缚盒": ["咒缚盒", "法术粘合器", "Spellbinder", "spellbinder"],
+    "火焰魔杖": ["火焰杖", "火魔杖", "Fire Wand", "fire wand"],
+    "强能魔杖": ["魔法杖", "蓝魔杖", "Magic Wand", "magic wand"],
+    "菠菜": ["Spinach", "spinach"],
+    "老菠菜茎": ["Old Spinach", "old spinach"],
+    "大蒜": ["Garlic", "garlic"],
+    "愈伤番茄": ["愈伤番柿", "番茄", "红心", "Pummarola", "pummarola"],
+    "空虚之心": ["空心", "黑心", "Hollow Heart", "hollow heart"],
+    "永恒之心": ["Eternal Heart", "eternal heart"],
+    "神鞭": ["鞭子", "Whip", "whip"],
+    "空白之书": ["Blank Book", "blank book"],
+    "轻薄之书": ["薄书", "Empty Tome", "empty tome"],
+    "厚重之书": ["重书", "Heavy Tome", "heavy tome"],
+    "古老之书": ["Ancient Tome", "ancient tome"],
+    "护腕": ["Bracer", "bracer"],
+    "飞刀": ["小刀", "Knife", "knife"],
+    "蜡烛": ["Candle", "candle"],
+    "双烛": ["Double Candle", "double candle"],
+    "烛台": ["烛台拉布拉多", "Candelabrador", "candelabrador"],
+    "斧头": ["Axe", "axe"],
+    "四叶草": ["幸运草", "Clover", "clover"],
+    "十字飞镖": ["十字架", "Cross", "cross"],
+    "念力法球": ["吸引器", "吸引石", "Attractorb", "attractorb"],
+    "圣徒水": ["圣水", "Santa Water", "santa water"],
+    "双鸾宝镯": ["双鸾宝镯", "双鸢宝辎", "双鸢宝镯", "双鸟宝镯", "复制器", "Duplicator", "duplicator"],
+    "闪电戒指": ["Lightning Ring", "lightning ring"],
+    "翅膀": ["Wings", "wings"],
+    "黑翼": ["黑檀之翼", "黑鸟", "Ebony Wings", "ebony wings"],
+    "白鸽": ["和平鸽", "白鸟", "Peachone", "peachone"],
+    "麻雀小八": ["八麻雀", "Eight The Sparrow", "eight the sparrow"],
+    "图菲罗街市": ["图菲罗 街市", "图菲罗", "斩菲罗", "菲拉图菲罗", "Phiera Der Tuphello", "phiera der tuphello"],
+    "提拉吉苏": ["复活蛋糕", "Tiragisu", "tiragisu"],
+    "魔力歌谣": ["法力之歌", "Song of Mana", "song of mana"],
+    "疯狂骷髅": ["Skull O'Maniac", "skull o'maniac"],
+    "五芒星": ["Pentagram", "pentagram"],
+    "王冠": ["Crown", "crown"],
+    "痕印石": ["符文追踪器", "Runetracer", "runetracer"],
+    "护甲": ["Armor", "armor"],
+    "防御": ["Armor", "armor"],
+    "黄金防御": ["Golden Armor", "golden armor"],
+    "彩虹防御": ["Rainbow Armor", "rainbow armor"],
+    "月桂": ["Laurel", "laurel"],
+    "彪悍猫": ["苦猫", "Gatti Amari", "gatti amari"],
+    "石面具": ["Stone Mask", "stone mask"],
+    "暗影螺钉": ["Shadow Pinion", "shadow pinion"],
+    "进化宝石": ["进化", "进化石", "Evolution Gem", "evolution gem"]
+  },
+  "groups": {
+    "法力之书系": ["空白之书", "轻薄之书", "厚重之书", "古老之书"],
+    "生命之心系": ["空虚之心", "永恒之心"],
+    "菠菜系": ["菠菜", "老菠菜茎"],
+    "蜡烛系": ["蜡烛", "双烛", "烛台"],
+    "防御系": ["防御", "黄金防御", "彩虹防御"],
+    "愈伤番茄系": ["愈伤番茄", "愈伤番柿"]
+  },
+  "recipes": [
+    {
+      "ingredients": ["国王圣经", "咒缚盒"],
+      "result": "渎神祷书",
+      "notes": "国王圣经 + 咒缚盒。"
+    },
+    {
+      "ingredients": ["火焰魔杖", {"group": "菠菜系"}],
+      "result": "地狱火",
+      "notes": "火焰魔杖 + 菠菜/老菠菜茎。"
+    },
+    {
+      "ingredients": ["大蒜", {"group": "愈伤番茄系"}],
+      "result": "噬魂纹章",
+      "notes": "大蒜 + 愈伤番茄/愈伤番柿。"
+    },
+    {
+      "ingredients": ["神鞭", {"group": "生命之心系"}],
+      "result": "血笞",
+      "notes": "神鞭 + 空虚之心/永恒之心。"
+    },
+    {
+      "ingredients": ["强能魔杖", {"group": "法力之书系"}],
+      "result": "神授魔杖",
+      "notes": "强能魔杖 + 空白之书/轻薄之书/厚重之书/古老之书。"
+    },
+    {
+      "ingredients": ["飞刀", "护腕"],
+      "result": "千刃",
+      "notes": "飞刀 + 护腕。"
+    },
+    {
+      "ingredients": ["斧头", {"group": "蜡烛系"}],
+      "result": "死亡旋风",
+      "notes": "斧头 + 蜡烛/双烛/烛台。"
+    },
+    {
+      "ingredients": ["十字飞镖", "四叶草"],
+      "result": "天堂之剑",
+      "notes": "十字飞镖 + 四叶草。"
+    },
+    {
+      "ingredients": ["圣徒水", "念力法球"],
+      "result": "圣徒精华",
+      "notes": "圣徒水 + 念力法球。"
+    },
+    {
+      "ingredients": ["闪电戒指", "双鸾宝镯"],
+      "result": "雷环",
+      "notes": "闪电戒指 + 双鸾宝镯。"
+    },
+    {
+      "ingredients": ["白鸽", "黑翼"],
+      "result": "摧锋",
+      "notes": "白鸽 + 黑翼。"
+    },
+    {
+      "ingredients": ["麻雀小八", "图菲罗街市", "提拉吉苏"],
+      "result": "菲拉吉",
+      "notes": "麻雀小八 + 图菲罗街市 + 提拉吉苏。"
+    },
+    {
+      "ingredients": ["五芒星", "王冠"],
+      "result": "华月纹章",
+      "notes": "五芒星 + 王冠。"
+    },
+    {
+      "ingredients": ["魔力歌谣", "疯狂骷髅"],
+      "result": "黑乐谱",
+      "notes": "魔力歌谣 + 疯狂骷髅。"
+    },
+    {
+      "ingredients": ["痕印石", {"group": "防御系"}],
+      "result": "爆裂",
+      "notes": "痕印石 + 防御/黄金防御/彩虹防御。"
+    },
+    {
+      "ingredients": ["彪悍猫", "石面具"],
+      "result": "饕恶魔眼",
+      "notes": "彪悍猫 + 石面具。"
+    },
+    {
+      "ingredients": ["暗影螺钉", "翅膀"],
+      "result": "瓦尔基里喷枪",
+      "notes": "暗影螺钉 + 翅膀。"
+    }
+  ]
+}

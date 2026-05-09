@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>吸血鬼爬行者卡牌助手</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #17191f;
+      --panel: #222631;
+      --panel-2: #2b3040;
+      --line: #41485c;
+      --text: #f3f0e8;
+      --muted: #b6bdcc;
+      --gold: #e0b84a;
+      --red: #a73632;
+      --green: #42b883;
+      --blue: #3f86d9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #303647;
+      color: var(--text);
+      min-height: 36px;
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--gold); }
+    button.primary { background: var(--gold); color: #1b1720; border-color: var(--gold); font-weight: 700; }
+    button.danger { background: #3a2428; color: #ffd5d5; }
+    button.ghost { background: transparent; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      grid-template-rows: auto minmax(0, calc(100vh - 88px));
+      gap: 16px;
+      width: min(1360px, calc(100vw - 24px));
+      margin: 0 auto;
+      padding: 14px 0;
+      min-height: 100vh;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 46px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      font-weight: 750;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      min-height: 20px;
+      text-align: right;
+    }
+
+    aside, main {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 0;
+      height: 100%;
+    }
+
+    aside {
+      display: grid;
+      grid-template-rows: auto minmax(150px, .75fr) auto minmax(180px, 1fr) auto;
+      overflow: hidden;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-title h2 {
+      font-size: 15px;
+      margin: 0;
+      font-weight: 720;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .owned {
+      align-content: start;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #303647;
+      min-height: 30px;
+      padding: 0 8px 0 10px;
+      max-width: 100%;
+    }
+
+    .chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+
+    .chip button {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      line-height: 1;
+      color: var(--muted);
+    }
+
+    .chip-count {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .deck-tools {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--line);
+      background: #1e222d;
+    }
+
+    .deck-tools textarea, .manual textarea {
+      width: 100%;
+      min-height: 74px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #151821;
+      color: var(--text);
+      padding: 10px;
+    }
+
+    .deck-tools textarea {
+      min-height: 58px;
+      max-height: 92px;
+    }
+
+    .library-tools {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px;
+      min-height: 0;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .library-tools input {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #151821;
+      color: var(--text);
+      padding: 0 10px;
+    }
+
+    .card-library {
+      display: grid;
+      align-content: start;
+      gap: 6px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .library-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #1b1f2a;
+      padding: 7px 8px;
+    }
+
+    .library-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .library-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .library-item button {
+      width: 32px;
+      min-height: 30px;
+      padding: 0;
+      font-weight: 750;
+    }
+
+    main {
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab.active {
+      background: var(--gold);
+      color: #1b1720;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .paste-row {
+      display: grid;
+      grid-template-columns: minmax(260px, 430px) 1fr;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .paste-box {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 190px;
+      max-height: 240px;
+      border: 1px dashed #687086;
+      border-radius: 8px;
+      background: #181b24;
+      overflow: hidden;
+      outline: none;
+    }
+
+    .paste-box:focus { border-color: var(--gold); }
+
+    .paste-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      position: absolute;
+      inset: 0;
+    }
+
+    .paste-label {
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 700;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .manual {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .manual label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .manual-actions, .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(280px, 380px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .recommendations {
+      padding: 12px;
+      overflow: auto;
+      border-right: 1px solid var(--line);
+      min-height: 0;
+    }
+
+    .recommendation {
+      display: grid;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-2);
+      margin-bottom: 10px;
+    }
+
+    .recommendation.best {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 0 1px rgba(224, 184, 74, .28);
+    }
+
+    .rec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+    }
+
+    .rec-name {
+      font-size: 22px;
+      font-weight: 780;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      min-width: 46px;
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 3px 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .recommendation.best .badge {
+      color: #1b1720;
+      background: var(--gold);
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .rec-title {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .details {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .side {
+      display: grid;
+      grid-template-rows: auto minmax(160px, 1fr) auto minmax(120px, .7fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .history, .radar {
+      padding: 12px;
+      overflow: auto;
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .history-item, .radar-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #1b1f2a;
+    }
+
+    .radar-item.ready {
+      border-color: var(--green);
+    }
+
+    .radar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 750;
+    }
+
+    .radar-score {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .radar-formula {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+
+    .radar-missing {
+      color: var(--gold);
+      font-size: 13px;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+
+    .radar-actions {
+      margin-top: 8px;
+    }
+
+    .history-card {
+      font-weight: 700;
+    }
+
+    .history-time {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 16px;
+      text-align: center;
+    }
+
+    @media (max-width: 920px) {
+      .app, .content, .paste-row {
+        grid-template-columns: 1fr;
+      }
+
+      .app {
+        grid-template-rows: auto auto auto;
+        height: auto;
+      }
+
+      aside, main {
+        min-height: auto;
+        height: auto;
+      }
+
+      .recommendations {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>吸血鬼爬行者卡牌助手</h1>
+      <div class="status" id="status"></div>
+    </header>
+
+    <aside>
+      <div class="section-title">
+        <h2>已有卡库</h2>
+        <span class="count" id="ownedCount">0</span>
+      </div>
+      <div class="owned" id="owned"></div>
+      <div class="section-title">
+        <h2>卡牌库</h2>
+        <span class="count" id="libraryCount">0</span>
+      </div>
+      <div class="library-tools">
+        <input id="librarySearch" placeholder="搜索卡牌或别名">
+        <div class="card-library" id="cardLibrary"></div>
+      </div>
+      <div class="deck-tools">
+        <textarea id="deckText" placeholder="卡牌名，用逗号分隔"></textarea>
+        <div class="button-row">
+          <button id="mergeDeck">加入卡库</button>
+          <button id="replaceDeck">替换卡库</button>
+          <button class="danger" id="resetDeck">新开游戏</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="tabs">
+        <button class="tab active" data-mode="rewards">奖励截图</button>
+        <button class="tab" data-mode="deck">卡库校准</button>
+      </div>
+
+      <div class="paste-row">
+        <div class="paste-box" id="pasteBox" tabindex="0">
+          <div class="paste-label" id="pasteLabel">粘贴截图</div>
+        </div>
+        <div class="manual">
+          <label for="rewardText" id="manualLabel">本轮奖励</label>
+          <textarea id="rewardText" placeholder="卡牌名，用逗号分隔"></textarea>
+          <div class="manual-actions">
+            <button class="primary" id="recommend">推荐</button>
+            <button id="clearImage">清图</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="recommendations" id="recommendations"></div>
+        <div class="side">
+          <div class="section-title">
+            <h2>缺卡雷达</h2>
+            <span class="count" id="radarCount">0</span>
+          </div>
+          <div class="radar" id="radar"></div>
+          <div class="section-title">
+            <h2>选择记录</h2>
+            <span class="count" id="historyCount">0</span>
+          </div>
+          <div class="history" id="history"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      mode: "rewards",
+      image: "",
+      owned: [],
+      history: [],
+      radar: [],
+      rewards: [],
+      recommendations: [],
+      savedAt: "",
+      cardLibrary: [],
+      libraryQuery: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(text, isError = false) {
+      $("status").textContent = text;
+      $("status").style.color = isError ? "#ffb3b3" : "";
+    }
+
+    function formatTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    async function api(path, body = undefined) {
+      const options = body === undefined ? {} : {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+      };
+      const response = await fetch(path, options);
+      const text = await response.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = { error: text || `HTTP ${response.status}` };
+      }
+      if (!response.ok) throw new Error(data.error || "请求失败");
+      return data;
+    }
+
+    function splitCards(text) {
+      return text
+        .replaceAll("，", ",")
+        .replaceAll("、", ",")
+        .split(",")
+        .map((card) => card.trim())
+        .filter(Boolean);
+    }
+
+    function renderOwned() {
+      $("ownedCount").textContent = `${state.owned.length} 张`;
+      $("owned").innerHTML = "";
+      if (!state.owned.length) {
+        $("owned").innerHTML = '<div class="empty">空</div>';
+        return;
+      }
+
+      const counts = new Map();
+      for (const card of state.owned) {
+        counts.set(card, (counts.get(card) || 0) + 1);
+      }
+
+      for (const [card, count] of counts.entries()) {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        const text = document.createElement("span");
+        text.textContent = card;
+        const countNode = document.createElement("strong");
+        countNode.className = "chip-count";
+        countNode.textContent = count > 1 ? `×${count}` : "";
+        const add = document.createElement("button");
+        add.textContent = "+";
+        add.title = "增加一张";
+        add.onclick = () => addCard(card);
+        const remove = document.createElement("button");
+        remove.textContent = "−";
+        remove.title = "移除一张";
+        remove.onclick = () => removeCard(card);
+        chip.append(text, countNode, add, remove);
+        $("owned").append(chip);
+      }
+    }
+
+    function cardMatchesQuery(card, query) {
+      if (!query) return true;
+      const haystack = [card.name, card.kind, ...(card.aliases || [])].join(" ").toLowerCase();
+      return haystack.includes(query.toLowerCase());
+    }
+
+    function renderCardLibrary() {
+      const query = state.libraryQuery.trim();
+      const cards = state.cardLibrary.filter((card) => cardMatchesQuery(card, query)).slice(0, 80);
+      $("libraryCount").textContent = query ? `${cards.length} 条` : `${state.cardLibrary.length} 张`;
+      $("cardLibrary").innerHTML = "";
+      if (!cards.length) {
+        $("cardLibrary").innerHTML = '<div class="empty">无匹配</div>';
+        return;
+      }
+      for (const card of cards) {
+        const node = document.createElement("div");
+        node.className = "library-item";
+        const aliases = (card.aliases || []).slice(0, 3).join(" / ");
+        node.innerHTML = `
+          <div>
+            <div class="library-name">${escapeHtml(card.name)}</div>
+            <div class="library-meta">${escapeHtml(card.kind || "卡牌")}${aliases ? " · " + escapeHtml(aliases) : ""}</div>
+          </div>
+          <button title="加入当前卡库">+</button>
+        `;
+        node.querySelector("button").onclick = () => addCard(card.name);
+        $("cardLibrary").append(node);
+      }
+    }
+
+    function renderHistory() {
+      $("historyCount").textContent = `${state.history.length} 条`;
+      $("history").innerHTML = "";
+      if (!state.history.length) {
+        $("history").innerHTML = '<div class="empty">空</div>';
+        return;
+      }
+      for (const item of state.history) {
+        const node = document.createElement("div");
+        node.className = "history-item";
+        node.innerHTML = `
+          <div class="history-card">${escapeHtml(item.chosen || "")}</div>
+          <div class="history-time">${escapeHtml(item.at || "")}</div>
+        `;
+        $("history").append(node);
+      }
+    }
+
+    function renderRadar() {
+      $("radarCount").textContent = `${state.radar.length} 条`;
+      $("radar").innerHTML = "";
+      if (!state.radar.length) {
+        $("radar").innerHTML = '<div class="empty">空</div>';
+        return;
+      }
+      for (const item of state.radar) {
+        const node = document.createElement("div");
+        node.className = `radar-item ${item.ready ? "ready" : ""}`;
+        const missing = item.ready ? "已满足进化条件" : `还差：${(item.missing || []).join("、")}`;
+        node.innerHTML = `
+          <div class="radar-head">
+            <span>${escapeHtml(item.result)}</span>
+            <span class="radar-score">${item.score}%</span>
+          </div>
+          <div class="radar-formula">${escapeHtml(item.formula || "")}</div>
+          <div class="radar-missing">${escapeHtml(missing)}</div>
+          ${item.ready ? '<div class="radar-actions"><button class="primary">完成进化</button></div>' : ''}
+        `;
+        const button = node.querySelector("button");
+        if (button) button.onclick = () => evolveCard(item.result);
+        $("radar").append(node);
+      }
+    }
+
+    function renderRecommendations() {
+      const box = $("recommendations");
+      box.innerHTML = "";
+      if (!state.recommendations.length) {
+        box.innerHTML = '<div class="empty">等待奖励</div>';
+        return;
+      }
+      state.recommendations.forEach((item, index) => {
+        const node = document.createElement("div");
+        node.className = `recommendation ${index === 0 ? "best" : ""}`;
+        const details = item.details.map((detail) => `<div>${escapeHtml(detail)}</div>`).join("");
+        node.innerHTML = `
+          <div class="rec-head">
+            <div class="rec-name">${escapeHtml(item.card)}</div>
+            <div class="badge">${item.score}</div>
+          </div>
+          <div class="rec-title">${escapeHtml(item.title)}</div>
+          <div class="details">${details}</div>
+          <div>
+            <button class="${index === 0 ? "primary" : ""}" data-card="${escapeHtml(item.card)}">我选了这张</button>
+          </div>
+        `;
+        node.querySelector("button").onclick = () => chooseCard(item.card);
+        box.append(node);
+      });
+    }
+
+    function renderImage() {
+      const box = $("pasteBox");
+      box.querySelectorAll("img").forEach((img) => img.remove());
+      $("pasteLabel").style.display = state.image ? "none" : "block";
+      if (state.image) {
+        const img = document.createElement("img");
+        img.src = state.image;
+        box.append(img);
+      }
+    }
+
+    function renderAll() {
+      renderOwned();
+      renderCardLibrary();
+      renderRadar();
+      renderHistory();
+      renderRecommendations();
+      renderImage();
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    async function loadState() {
+      const [data, library] = await Promise.all([api("/api/state"), api("/api/cards")]);
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || "";
+      state.cardLibrary = library.cards || [];
+      renderAll();
+      setStatus(state.owned.length ? `已恢复暂存 ${formatTime(state.savedAt)}` : "新游戏");
+    }
+
+    async function recognizeCurrentImage() {
+      if (!state.image) return;
+      setStatus("识别中");
+      const data = await api("/api/recognize", { image: state.image, kind: state.mode });
+      if (state.mode === "rewards") {
+        state.rewards = data.cards || [];
+        $("rewardText").value = state.rewards.join(", ");
+        if (data.recommendation) {
+          state.recommendations = data.recommendation.recommendations || [];
+          state.owned = data.recommendation.owned || state.owned;
+          state.radar = data.recommendation.radar || state.radar;
+          state.savedAt = data.recommendation.updated_at || state.savedAt;
+        }
+        setStatus(`识别到 ${state.rewards.length} 张奖励`);
+      } else {
+        $("rewardText").value = (data.cards || []).join(", ");
+        setStatus(`识别到 ${data.cards.length} 张已有卡`);
+      }
+      renderAll();
+    }
+
+    async function recommendManual() {
+      const cards = splitCards($("rewardText").value);
+      if (state.mode === "deck") {
+        await updateDeck(cards, "merge");
+        return;
+      }
+      const data = await api("/api/recommend", { rewards: cards });
+      state.rewards = data.rewards || [];
+      state.recommendations = data.recommendations || [];
+      state.owned = data.owned || state.owned;
+      state.radar = data.radar || state.radar;
+      state.savedAt = data.updated_at || state.savedAt;
+      $("rewardText").value = state.rewards.join(", ");
+      setStatus(state.recommendations.length ? `推荐 ${state.recommendations[0].card}` : "无推荐");
+      renderAll();
+    }
+
+    async function updateDeck(cards, mode) {
+      const data = await api("/api/deck", { cards, mode });
+      state.owned = data.owned || [];
+      state.history = data.history || state.history;
+      state.radar = data.radar || state.radar;
+      state.savedAt = data.updated_at || state.savedAt;
+      setStatus(mode === "replace" ? "卡库已替换并暂存" : "卡库已更新并暂存");
+      renderAll();
+    }
+
+    async function chooseCard(card) {
+      const data = await api("/api/choose", { card, rewards: state.rewards });
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || state.savedAt;
+      state.image = "";
+      state.rewards = [];
+      state.recommendations = [];
+      $("rewardText").value = "";
+      setStatus(card === "进化宝石" ? "已记录进化宝石" : `已加入 ${card} 并暂存`);
+      renderAll();
+      $("pasteBox").focus();
+    }
+
+    async function removeCard(card) {
+      const data = await api("/api/remove", { card });
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || state.savedAt;
+      setStatus(`已移除 ${card} 并暂存`);
+      renderAll();
+    }
+
+    async function addCard(card) {
+      await updateDeck([card], "merge");
+      setStatus(`已增加 ${card}`);
+    }
+
+    async function evolveCard(result) {
+      const data = await api("/api/evolve", { result });
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || state.savedAt;
+      state.recommendations = [];
+      setStatus(`已完成进化：${result}，并已暂存`);
+      renderAll();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll(".tab").forEach((button) => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+      });
+      $("manualLabel").textContent = mode === "rewards" ? "本轮奖励" : "校准卡库";
+      $("rewardText").placeholder = mode === "rewards"
+        ? "卡牌名，用逗号分隔"
+        : "逐张列出卡库，重复卡请重复写；例如 强能魔杖, 强能魔杖, 轻薄之书";
+      $("recommend").textContent = mode === "rewards" ? "推荐" : "加入卡库";
+      $("pasteBox").focus();
+    }
+
+    async function handlePaste(event) {
+      const items = Array.from(event.clipboardData?.items || []);
+      const imageItem = items.find((item) => item.type.startsWith("image/"));
+      if (!imageItem) return;
+      event.preventDefault();
+      const file = imageItem.getAsFile();
+      const reader = new FileReader();
+      reader.onload = async () => {
+        state.image = reader.result;
+        renderImage();
+        try {
+          await recognizeCurrentImage();
+        } catch (error) {
+          setStatus(error.message, true);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.onclick = () => setMode(button.dataset.mode);
+    });
+
+    $("pasteBox").addEventListener("paste", handlePaste);
+    document.addEventListener("paste", (event) => {
+      if (document.activeElement === $("pasteBox") || document.activeElement === document.body) {
+        handlePaste(event);
+      }
+    });
+    $("pasteBox").onclick = () => $("pasteBox").focus();
+    $("recommend").onclick = () => recommendManual().catch((error) => setStatus(error.message, true));
+    $("clearImage").onclick = () => {
+      state.image = "";
+      renderImage();
+      $("pasteBox").focus();
+    };
+    $("mergeDeck").onclick = () => updateDeck(splitCards($("deckText").value), "merge").catch((error) => setStatus(error.message, true));
+    $("replaceDeck").onclick = () => updateDeck(splitCards($("deckText").value), "replace").catch((error) => setStatus(error.message, true));
+    $("resetDeck").onclick = async () => {
+      const data = await api("/api/new-game", {});
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || "";
+      state.recommendations = [];
+      setStatus(data.archived ? `已新开游戏，上一局已归档 ${data.archived}` : "已新开游戏");
+      renderAll();
+    };
+    $("librarySearch").addEventListener("input", (event) => {
+      state.libraryQuery = event.target.value;
+      renderCardLibrary();
+    });
+
+    loadState().catch((error) => setStatus(error.message, true));
+    $("pasteBox").focus();
+  </script>
+</body>
+</html>
