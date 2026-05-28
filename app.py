@@ -64,7 +64,7 @@ def now_text() -> str:
 
 def empty_state() -> Dict[str, Any]:
     now = now_text()
-    return {"owned": [], "history": [], "created_at": now, "updated_at": now}
+    return {"owned": [], "history": [], "undo_stack": [], "created_at": now, "updated_at": now}
 
 
 def load_state() -> Dict[str, Any]:
@@ -76,6 +76,7 @@ def load_state() -> Dict[str, Any]:
 def save_state(state: Dict[str, Any]) -> None:
     state.setdefault("owned", [])
     state.setdefault("history", [])
+    state.setdefault("undo_stack", [])
     state.setdefault("created_at", now_text())
     state["updated_at"] = now_text()
     tmp_path = STATE_PATH.with_suffix(".json.tmp")
@@ -95,6 +96,23 @@ def archive_state(state: Dict[str, Any], reason: str) -> str | None:
     path = SAVE_DIR / filename
     path.write_text(json.dumps(archived, ensure_ascii=False, indent=2), encoding="utf-8")
     return filename
+
+
+def state_snapshot(state: Dict[str, Any], label: str) -> Dict[str, Any]:
+    return {
+        "label": label,
+        "at": now_text(),
+        "owned": list(state.get("owned", [])),
+        "history": list(state.get("history", [])),
+        "created_at": state.get("created_at") or now_text(),
+        "updated_at": state.get("updated_at") or now_text(),
+    }
+
+
+def push_undo(state: Dict[str, Any], label: str) -> None:
+    stack = list(state.get("undo_stack", []))
+    stack.append(state_snapshot(state, label))
+    state["undo_stack"] = stack[-20:]
 
 
 def book() -> RecipeBook:
@@ -203,9 +221,12 @@ def state_payload(state: Dict[str, Any]) -> Dict[str, Any]:
     owned = normalize_card_list(recipe_book, state.get("owned", []))
     state["owned"] = owned
     state.setdefault("history", [])
+    state.setdefault("undo_stack", [])
     state.setdefault("created_at", now_text())
     state.setdefault("updated_at", now_text())
     state["radar"] = radar_payload(recipe_book, owned)
+    state["undo_available"] = bool(state["undo_stack"])
+    state["undo_count"] = len(state["undo_stack"])
     return state
 
 
@@ -321,6 +342,7 @@ def get_state() -> Dict[str, Any]:
         "owned": payload["owned"],
         "history": payload["history"],
         "created_at": payload.get("created_at"),
+        "undo_stack": payload.get("undo_stack", []),
     })
     payload = state_payload(load_state())
     return payload
@@ -350,6 +372,7 @@ def update_deck(req: CardsRequest) -> Dict[str, Any]:
     state = load_state()
     recipe_book = book()
     incoming = normalize_card_list(recipe_book, req.cards)
+    push_undo(state, "替换卡库" if req.mode == "replace" else "加入卡库")
     if req.mode == "replace":
         state["owned"] = incoming
     else:
@@ -365,6 +388,7 @@ def choose(req: ChooseRequest) -> Dict[str, Any]:
     chosen = normalize_card_list(recipe_book, [req.card])
     if not chosen:
         raise HTTPException(status_code=400, detail="没有有效卡牌。")
+    push_undo(state, f"选择 {chosen[0]}")
     if chosen[0] != "进化宝石":
         state["owned"] = normalize_card_list(recipe_book, list(state.get("owned", [])) + chosen)
     else:
@@ -390,6 +414,7 @@ def remove(req: RemoveRequest) -> Dict[str, Any]:
     if target:
         owned = normalize_card_list(recipe_book, state.get("owned", []))
         try:
+            push_undo(state, f"移除 {target[0]}")
             owned.remove(target[0])
         except ValueError:
             pass
@@ -403,6 +428,7 @@ def evolve(req: EvolveRequest) -> Dict[str, Any]:
     state = load_state()
     recipe_book = book()
     result = recipe_book.canonicalize(req.result)
+    push_undo(state, f"进化 {result}")
     updated, consumed = consume_evolution(recipe_book, state.get("owned", []), result)
     state["owned"] = updated
     state.setdefault("history", []).insert(
@@ -420,19 +446,47 @@ def evolve(req: EvolveRequest) -> Dict[str, Any]:
 
 @app.post("/api/reset")
 def reset() -> Dict[str, Any]:
-    archive_state(load_state(), "reset")
+    old_state = load_state()
+    archive_state(old_state, "reset")
+    undo_stack = list(old_state.get("undo_stack", []))
+    undo_stack.append(state_snapshot(old_state, "清空"))
     state = empty_state()
+    state["undo_stack"] = undo_stack[-20:]
     save_state(state)
     return state_payload(state)
 
 
 @app.post("/api/new-game")
 def new_game() -> Dict[str, Any]:
-    archived = archive_state(load_state(), "new_game")
+    old_state = load_state()
+    archived = archive_state(old_state, "new_game")
+    undo_stack = list(old_state.get("undo_stack", []))
+    undo_stack.append(state_snapshot(old_state, "新开游戏"))
     state = empty_state()
+    state["undo_stack"] = undo_stack[-20:]
     save_state(state)
     payload = state_payload(state)
     payload["archived"] = archived
+    return payload
+
+
+@app.post("/api/undo")
+def undo() -> Dict[str, Any]:
+    state = load_state()
+    stack = list(state.get("undo_stack", []))
+    if not stack:
+        raise HTTPException(status_code=400, detail="没有可撤销的操作。")
+
+    snapshot = stack.pop()
+    restored = {
+        "owned": list(snapshot.get("owned", [])),
+        "history": list(snapshot.get("history", [])),
+        "created_at": snapshot.get("created_at") or now_text(),
+        "undo_stack": stack,
+    }
+    save_state(restored)
+    payload = state_payload(restored)
+    payload["undone"] = snapshot.get("label") or "上一步"
     return payload
 
 

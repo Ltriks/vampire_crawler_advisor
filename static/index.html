@@ -521,6 +521,7 @@
         <div class="button-row">
           <button id="mergeDeck">加入卡库</button>
           <button id="replaceDeck">替换卡库</button>
+          <button id="undoStep" disabled>撤销上一步</button>
           <button class="danger" id="resetDeck">新开游戏</button>
         </div>
       </div>
@@ -574,6 +575,7 @@
       rewards: [],
       recommendations: [],
       savedAt: "",
+      undoAvailable: false,
       cardLibrary: [],
       libraryQuery: ""
     };
@@ -651,6 +653,10 @@
         chip.append(text, countNode, add, remove);
         $("owned").append(chip);
       }
+    }
+
+    function renderControls() {
+      $("undoStep").disabled = !state.undoAvailable;
     }
 
     function cardMatchesQuery(card, query) {
@@ -773,6 +779,17 @@
       renderHistory();
       renderRecommendations();
       renderImage();
+      renderControls();
+    }
+
+    function applyServerState(data) {
+      state.owned = data.owned || [];
+      state.history = data.history || [];
+      state.radar = data.radar || [];
+      state.savedAt = data.updated_at || state.savedAt;
+      if ("undo_available" in data) {
+        state.undoAvailable = Boolean(data.undo_available);
+      }
     }
 
     function escapeHtml(text) {
@@ -787,10 +804,7 @@
 
     async function loadState() {
       const [data, library] = await Promise.all([api("/api/state"), api("/api/cards")]);
-      state.owned = data.owned || [];
-      state.history = data.history || [];
-      state.radar = data.radar || [];
-      state.savedAt = data.updated_at || "";
+      applyServerState(data);
       state.cardLibrary = library.cards || [];
       renderAll();
       setStatus(state.owned.length ? `已恢复暂存 ${formatTime(state.savedAt)}` : "新游戏");
@@ -805,9 +819,7 @@
         $("rewardText").value = state.rewards.join(", ");
         if (data.recommendation) {
           state.recommendations = data.recommendation.recommendations || [];
-          state.owned = data.recommendation.owned || state.owned;
-          state.radar = data.recommendation.radar || state.radar;
-          state.savedAt = data.recommendation.updated_at || state.savedAt;
+          applyServerState(data.recommendation);
         }
         setStatus(`识别到 ${state.rewards.length} 张奖励`);
       } else {
@@ -826,9 +838,7 @@
       const data = await api("/api/recommend", { rewards: cards });
       state.rewards = data.rewards || [];
       state.recommendations = data.recommendations || [];
-      state.owned = data.owned || state.owned;
-      state.radar = data.radar || state.radar;
-      state.savedAt = data.updated_at || state.savedAt;
+      applyServerState(data);
       $("rewardText").value = state.rewards.join(", ");
       setStatus(state.recommendations.length ? `推荐 ${state.recommendations[0].card}` : "无推荐");
       renderAll();
@@ -836,20 +846,14 @@
 
     async function updateDeck(cards, mode) {
       const data = await api("/api/deck", { cards, mode });
-      state.owned = data.owned || [];
-      state.history = data.history || state.history;
-      state.radar = data.radar || state.radar;
-      state.savedAt = data.updated_at || state.savedAt;
+      applyServerState(data);
       setStatus(mode === "replace" ? "卡库已替换并暂存" : "卡库已更新并暂存");
       renderAll();
     }
 
     async function chooseCard(card) {
       const data = await api("/api/choose", { card, rewards: state.rewards });
-      state.owned = data.owned || [];
-      state.history = data.history || [];
-      state.radar = data.radar || [];
-      state.savedAt = data.updated_at || state.savedAt;
+      applyServerState(data);
       state.image = "";
       state.rewards = [];
       state.recommendations = [];
@@ -861,10 +865,7 @@
 
     async function removeCard(card) {
       const data = await api("/api/remove", { card });
-      state.owned = data.owned || [];
-      state.history = data.history || [];
-      state.radar = data.radar || [];
-      state.savedAt = data.updated_at || state.savedAt;
+      applyServerState(data);
       setStatus(`已移除 ${card} 并暂存`);
       renderAll();
     }
@@ -876,10 +877,7 @@
 
     async function evolveCard(result) {
       const data = await api("/api/evolve", { result });
-      state.owned = data.owned || [];
-      state.history = data.history || [];
-      state.radar = data.radar || [];
-      state.savedAt = data.updated_at || state.savedAt;
+      applyServerState(data);
       state.recommendations = [];
       setStatus(`已完成进化：${result}，并已暂存`);
       renderAll();
@@ -938,12 +936,16 @@
     $("replaceDeck").onclick = () => updateDeck(splitCards($("deckText").value), "replace").catch((error) => setStatus(error.message, true));
     $("resetDeck").onclick = async () => {
       const data = await api("/api/new-game", {});
-      state.owned = data.owned || [];
-      state.history = data.history || [];
-      state.radar = data.radar || [];
-      state.savedAt = data.updated_at || "";
+      applyServerState(data);
       state.recommendations = [];
       setStatus(data.archived ? `已新开游戏，上一局已归档 ${data.archived}` : "已新开游戏");
+      renderAll();
+    };
+    $("undoStep").onclick = async () => {
+      const data = await api("/api/undo", {});
+      applyServerState(data);
+      state.recommendations = [];
+      setStatus(`已撤销：${data.undone || "上一步"}`);
       renderAll();
     };
     $("librarySearch").addEventListener("input", (event) => {
